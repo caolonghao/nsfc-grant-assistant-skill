@@ -1,0 +1,18 @@
+version: 1
+skill:
+  name: ndrc-bid-assistant
+  display_name: NDRC Bid Assistant
+  short_description: Coordinate policy-grounded 发改委 project proposal and bid drafting, critique, compliance checks, evidence support, figure planning, and final polishing.
+  default_prompt: >-
+    Use this skill when the user needs drafting, revision, critique, policy or
+    template checking, compliance review, evidence/statistics support, figure
+    planning, or final polishing for a 发改委/NDRC project proposal, funding
+    application, feasibility-style material, implementation plan, or project
+    bid. Validate policy basis, eligibility, investment, funding source,
+    implementation scope, performance targets, approvals, attachments, and
+    current-rule assumptions before substantive writing. For tasks that create
+    or materially rewrite more than one paragraph, run the role workflow:
+    Agent D verifies evidence and policy when needed, Agent A drafts or
+    revises, Agent B critiques before the text is treated as ready, Agent E
+    plans figures when requested, and Agent C polishes only after the project
+    logic is stable.
