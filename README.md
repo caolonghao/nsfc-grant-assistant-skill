@@ -110,6 +110,8 @@ NSFC 版会从以下维度打分：
 ├── README.md
 ├── LICENSE
 ├── .gitignore
+├── scripts/
+│   └── install-local-skills.sh
 ├── nsfc-grant-assistant/
 │   ├── SKILL.md
 │   ├── agents/
@@ -150,7 +152,50 @@ NSFC 版会从以下维度打分：
 
 ## 安装
 
+### 目录级安装
+
+如果只想在某个工作目录内使用这两个 skill，而不是安装到全局 `${CODEX_HOME:-$HOME/.codex}/skills`，可以运行仓库脚本。这个仓库本身是 skill 源目录，通常应把 skill 安装到另一个实际写标书或写申请书的项目目录：
+
+```bash
+scripts/install-local-skills.sh all --workspace /path/to/your-project
+```
+
+这会把两个 skill 以符号链接安装到目标项目的 `.codex/skills/`：
+
+```text
+/path/to/your-project/.codex/skills/nsfc-grant-assistant -> <this repo>/nsfc-grant-assistant
+/path/to/your-project/.codex/skills/ndrc-bid-assistant -> <this repo>/ndrc-bid-assistant
+```
+
+两个 skill 应作为两个完整目录安装到 `.codex/skills/`，不要把内部的 `references/`、`scripts/` 或 `agents/` 文件扁平合并。
+
+也可以只安装其中一个：
+
+```bash
+scripts/install-local-skills.sh nsfc --workspace /path/to/grant-project
+scripts/install-local-skills.sh ndrc --workspace /path/to/bid-project
+```
+
+如果已经知道目标 skills 目录，也可以直接传入：
+
+```bash
+scripts/install-local-skills.sh ndrc --target /path/to/your-project/.codex/skills
+scripts/install-local-skills.sh all --target /path/to/your-project/.codex/skills --force
+```
+
+如果不想用符号链接，可以复制目录：
+
+```bash
+scripts/install-local-skills.sh all --workspace /path/to/your-project --copy --force
+```
+
+安装后重启 Codex 或重新加载对应 workspace，使 skill 索引刷新。
+
+### 从 GitHub 安装
+
 如果你的 agent 平台支持从 GitHub 安装 skill，请把 skill path 指向仓库内具体的 skill 子目录，而不是仓库根目录。
+
+这种方式通常安装到 agent 默认 skills 位置；如果需要目录级 workspace 安装，优先克隆本仓库后使用 `scripts/install-local-skills.sh --workspace ...`。
 
 安装 NSFC 版：
 
@@ -168,13 +213,12 @@ python path/to/install-skill-from-github.py \
   --path ndrc-bid-assistant
 ```
 
-也可以克隆到本地后，将一个或两个子目录安装或链接到你的本地 skills 目录：
+也可以克隆到本地后，用目录级安装脚本安装到指定 workspace：
 
 ```bash
 git clone https://github.com/caolonghao/nsfc-grant-assistant-skill.git
-mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
-ln -s "$(cd nsfc-grant-assistant-skill && pwd)/nsfc-grant-assistant" "${CODEX_HOME:-$HOME/.codex}/skills/nsfc-grant-assistant"
-ln -s "$(cd nsfc-grant-assistant-skill && pwd)/ndrc-bid-assistant" "${CODEX_HOME:-$HOME/.codex}/skills/ndrc-bid-assistant"
+cd nsfc-grant-assistant-skill
+scripts/install-local-skills.sh all --workspace /path/to/your-project
 ```
 
 安装后重启 Codex 或你的 agent 客户端，使新 skill 被重新加载。

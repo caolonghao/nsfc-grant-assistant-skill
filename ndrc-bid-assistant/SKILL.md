@@ -1,6 +1,6 @@
 ---
 name: ndrc-bid-assistant
-description: Use when drafting, revising, critiquing, polishing, evidence-checking, policy-checking, compliance-reviewing, or planning figures for NDRC / 发改委 project proposals, bids, funding applications, feasibility-style materials, implementation plans, or project declaration documents.
+description: Use when drafting, revising, critiquing, polishing, evidence-checking, policy-checking, compliance-reviewing, or planning figures for NDRC / 发改委 or local DRC project proposals, bids, funding applications, feasibility-style materials, implementation plans, or project declaration documents.
 ---
 
 <SUBAGENT-STOP>
