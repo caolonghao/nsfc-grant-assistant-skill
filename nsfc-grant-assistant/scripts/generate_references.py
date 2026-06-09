@@ -56,7 +56,13 @@ def main() -> None:
     parser.add_argument("--output", "-o", type=Path, default=None, help="Output file")
     args = parser.parse_args()
 
-    identifiers = read_identifiers(args.input)
+    try:
+        identifiers = read_identifiers(args.input)
+    except OSError as exc:
+        parser.error(f"cannot read input file {args.input}: {exc.strerror or exc}")
+    except UnicodeError as exc:
+        parser.error(f"cannot read input file {args.input}: {exc}")
+
     citations = []
 
     for index, identifier in enumerate(identifiers, start=1):

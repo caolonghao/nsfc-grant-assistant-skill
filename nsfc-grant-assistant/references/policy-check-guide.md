@@ -11,6 +11,8 @@ Use sources in this order:
 3. Institution research office notice that cites the official guide.
 4. Older notes or cached policy summaries only as leads to verify.
 
+Hard current-policy gate: do not give a final rule conclusion on eligibility, limits, representative works, AI declarations, project codes, or template rules without a current-year official source or user-provided current-year material.
+
 ## Required Policy Questions
 
 Before giving policy-sensitive advice, identify:
@@ -42,7 +44,7 @@ Check these explicitly when relevant:
 
 ```text
 Policy Check:
-- Status: verified | needs official source | user-material only
+- Status: verified | user-provided only | blocked
 - Source used:
 - Applicable rule:
 - Practical implication:
@@ -53,6 +55,7 @@ Policy Check:
 ## Guardrails
 
 - If the source is not current-year official material, say so.
+- If no current-year official or user-provided source is available for a current-rule claim, mark the conclusion blocked instead of inferring from older notes.
 - Do not infer eligibility from partial facts.
 - Do not advise hiding AI use, conflicts, missing approvals, or ineligible participation.
 - Distinguish formal compliance from reviewer-facing strategy.

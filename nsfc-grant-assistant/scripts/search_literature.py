@@ -13,12 +13,24 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
 
 OPENALEX_API = "https://api.openalex.org/works"
 MAILTO = "nsfc-grant-assistant@example.com"
+
+
+def result_limit(value: str) -> int:
+    try:
+        limit = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("must be an integer from 1 to 50") from exc
+    if not 1 <= limit <= 50:
+        raise argparse.ArgumentTypeError("must be an integer from 1 to 50")
+    return limit
 
 
 def reconstruct_abstract(index: dict[str, list[int]] | None) -> str:
@@ -90,7 +102,7 @@ def search(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Search academic literature via OpenAlex")
     parser.add_argument("query", help="Search query")
-    parser.add_argument("--limit", type=int, default=10, help="Number of results, max 50")
+    parser.add_argument("--limit", type=result_limit, default=10, help="Number of results, 1-50")
     parser.add_argument("--year-from", type=int, default=None, help="Filter papers from this year")
     parser.add_argument(
         "--sort",
@@ -101,7 +113,17 @@ def main() -> None:
     parser.add_argument("--compact", action="store_true", help="Print one line per paper")
     args = parser.parse_args()
 
-    results = search(args.query, args.limit, args.year_from, args.sort)
+    try:
+        results = search(args.query, args.limit, args.year_from, args.sort)
+    except urllib.error.HTTPError as exc:
+        print(f"OpenAlex request failed: HTTP {exc.code} {exc.reason}", file=sys.stderr)
+        raise SystemExit(1) from None
+    except urllib.error.URLError as exc:
+        print(f"OpenAlex request failed: {exc.reason}", file=sys.stderr)
+        raise SystemExit(1) from None
+    except TimeoutError:
+        print("OpenAlex request timed out", file=sys.stderr)
+        raise SystemExit(1) from None
 
     if args.compact:
         for paper in results:

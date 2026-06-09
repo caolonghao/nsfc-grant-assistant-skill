@@ -14,18 +14,62 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 from pathlib import Path
 
-try:
-    import matplotlib
+plt = None
+FancyBboxPatch = None
 
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from matplotlib.patches import FancyBboxPatch
-except ImportError:
-    print("matplotlib is required. Run with: uv run scripts/generate_roadmap.py", file=sys.stderr)
-    raise
+
+def load_matplotlib(parser: argparse.ArgumentParser) -> None:
+    global plt, FancyBboxPatch
+    if plt is not None and FancyBboxPatch is not None:
+        return
+
+    try:
+        import matplotlib
+
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as pyplot
+        from matplotlib.patches import FancyBboxPatch as FancyBboxPatchClass
+    except ImportError:
+        parser.error("matplotlib is required for plotting. Run with: uv run scripts/generate_roadmap.py")
+
+    plt = pyplot
+    FancyBboxPatch = FancyBboxPatchClass
+
+
+def parse_figsize(value: str) -> tuple[float, float]:
+    parts = value.split(",")
+    if len(parts) != 2:
+        raise argparse.ArgumentTypeError("must be WIDTH,HEIGHT")
+    try:
+        width, height = (float(part) for part in parts)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("must be WIDTH,HEIGHT") from exc
+    if width <= 0 or height <= 0:
+        raise argparse.ArgumentTypeError("must use positive width and height")
+    return width, height
+
+
+def read_config(path: Path, parser: argparse.ArgumentParser) -> dict:
+    try:
+        content = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        parser.error(f"cannot read config file {path}: {exc.strerror or exc}")
+
+    try:
+        config = json.loads(content)
+    except json.JSONDecodeError as exc:
+        parser.error(f"invalid JSON in config file {path}: {exc.msg} at line {exc.lineno} column {exc.colno}")
+
+    if not isinstance(config, dict):
+        parser.error("config file must contain a JSON object")
+
+    levels = config.get("levels")
+    if not levels:
+        parser.error("config must include non-empty levels")
+
+    return config
 
 
 def setup_chinese_font() -> None:
@@ -55,6 +99,8 @@ def draw_flowchart(
     dpi: int,
     figsize: tuple[float, float],
 ) -> None:
+    assert plt is not None
+    assert FancyBboxPatch is not None
     setup_chinese_font()
 
     colors = ["#2F5597", "#5B9BD5", "#70AD47", "#FFC000", "#ED7D31", "#7F7F7F"]
@@ -107,6 +153,8 @@ def draw_flowchart(
 
 
 def draw_hierarchical(config: dict, output: Path, dpi: int) -> None:
+    assert plt is not None
+    assert FancyBboxPatch is not None
     setup_chinese_font()
 
     title = config.get("title", "技术路线图")
@@ -179,17 +227,18 @@ def main() -> None:
     parser.add_argument("--config", type=Path, help="JSON config file for hierarchical roadmap")
     parser.add_argument("--output", type=Path, default=Path("roadmap.png"), help="Output image path")
     parser.add_argument("--dpi", type=int, default=300, help="Resolution")
-    parser.add_argument("--figsize", default="12,6", help="Figure size as width,height")
+    parser.add_argument("--figsize", type=parse_figsize, default=(12.0, 6.0), help="Figure size as width,height")
     args = parser.parse_args()
 
     if args.config:
-        config = json.loads(args.config.read_text(encoding="utf-8"))
+        config = read_config(args.config, parser)
+        load_matplotlib(parser)
         draw_hierarchical(config, args.output, args.dpi)
         return
 
     nodes = [node.strip() for node in (args.nodes or "科学问题,数据构建,模型开发,外部验证,临床转化").split(",")]
-    figsize = tuple(float(value) for value in args.figsize.split(",", maxsplit=1))
-    draw_flowchart(nodes, args.title, args.output, args.dpi, figsize)  # type: ignore[arg-type]
+    load_matplotlib(parser)
+    draw_flowchart(nodes, args.title, args.output, args.dpi, args.figsize)
 
 
 if __name__ == "__main__":

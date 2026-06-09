@@ -82,39 +82,49 @@ NSFC Grant Assistant
 
 ```text
 .
-├── SKILL.md
-├── agents/
-│   └── openai.yaml
-├── references/
-│   ├── agent-a-grant-architect.md
-│   ├── agent-b-nsfc-critic.md
-│   ├── agent-c-de-ai-stylist.md
-│   ├── agent-d-evidence-scout.md
-│   ├── agent-e-figure-planner.md
-│   ├── evaluation-criteria.md
-│   ├── nsfc-section-guide.md
-│   └── policy-check-guide.md
-└── scripts/
-    ├── search_literature.py
-    ├── generate_references.py
-    └── generate_roadmap.py
+├── README.md
+├── LICENSE
+├── .gitignore
+└── nsfc-grant-assistant/
+    ├── SKILL.md
+    ├── agents/
+    │   └── openai.yaml
+    ├── references/
+    │   ├── agent-a-grant-architect.md
+    │   ├── agent-b-nsfc-critic.md
+    │   ├── agent-c-de-ai-stylist.md
+    │   ├── agent-d-evidence-scout.md
+    │   ├── agent-e-figure-planner.md
+    │   ├── evaluation-criteria.md
+    │   ├── nsfc-section-guide.md
+    │   └── policy-check-guide.md
+    └── scripts/
+        ├── search_literature.py
+        ├── generate_references.py
+        └── generate_roadmap.py
 ```
 
-`SKILL.md` 是 agent 实际加载的入口文件。`references/` 只在对应任务需要时加载，避免一次性塞入过多上下文。`scripts/` 提供可重复执行的文献检索、引用生成和图示生成能力。
+`nsfc-grant-assistant/SKILL.md` 是 agent 实际加载的入口文件。`references/` 只在对应任务需要时加载，避免一次性塞入过多上下文。`scripts/` 提供可重复执行的文献检索、引用生成和图示生成能力。
 
 ## 安装
 
-如果你的 agent 平台支持从 GitHub 安装 skill，可以直接使用本仓库地址：
+如果你的 agent 平台支持从 GitHub 安装 skill，请把 skill path 指向仓库内的 `nsfc-grant-assistant` 子目录，而不是仓库根目录。例如使用 Codex skill installer 时：
 
-```text
-https://github.com/caolonghao/nsfc-grant-assistant-skill
+```bash
+python path/to/install-skill-from-github.py \
+  --repo caolonghao/nsfc-grant-assistant-skill \
+  --path nsfc-grant-assistant
 ```
 
-也可以克隆到本地 skill 目录：
+也可以克隆到本地后，将子目录安装或链接到你的本地 skills 目录：
 
 ```bash
 git clone https://github.com/caolonghao/nsfc-grant-assistant-skill.git
+mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
+ln -s "$(cd nsfc-grant-assistant-skill && pwd)/nsfc-grant-assistant" "${CODEX_HOME:-$HOME/.codex}/skills/nsfc-grant-assistant"
 ```
+
+安装后重启 Codex 或你的 agent 客户端，使新 skill 被重新加载。
 
 ## 脚本用法
 
@@ -123,8 +133,8 @@ git clone https://github.com/caolonghao/nsfc-grant-assistant-skill.git
 使用 OpenAlex API 检索候选文献：
 
 ```bash
-uv run scripts/search_literature.py "brain vessel segmentation topology" --limit 20 --year-from 2022 --sort cited_by_count
-uv run scripts/search_literature.py "cognitive disorder MRI foundation model" --limit 20 --sort publication_date --compact
+uv run nsfc-grant-assistant/scripts/search_literature.py "brain vessel segmentation topology" --limit 20 --year-from 2022 --sort cited_by_count
+uv run nsfc-grant-assistant/scripts/search_literature.py "cognitive disorder MRI foundation model" --limit 20 --sort publication_date --compact
 ```
 
 检索结果应作为候选证据，不能直接等同于已核验引用。正式写入申请书前应核查 DOI、PMID、出版页面或原文。
@@ -134,7 +144,7 @@ uv run scripts/search_literature.py "cognitive disorder MRI foundation model" --
 从 DOI / PMID / arXiv ID 列表生成引用：
 
 ```bash
-uv run scripts/generate_references.py refs.txt --format text --output references.txt
+uv run nsfc-grant-assistant/scripts/generate_references.py refs.txt --format text --output references.txt
 ```
 
 `refs.txt` 每行一个标识符。
@@ -144,7 +154,7 @@ uv run scripts/generate_references.py refs.txt --format text --output references
 生成一个简单的技术路线图草图：
 
 ```bash
-uv run scripts/generate_roadmap.py \
+uv run nsfc-grant-assistant/scripts/generate_roadmap.py \
   --title "技术路线图" \
   --nodes "科学问题,数据构建,模型开发,外部验证,临床转化" \
   --output roadmap.png \
@@ -164,21 +174,38 @@ uv run scripts/generate_roadmap.py \
 
 ## 验证
 
-创建时已做过以下验证：
+可用以下命令做可移植的结构检查：
 
 ```bash
-/Users/tonycao/.agents/skills/skill-creator/scripts/quick_validate.py /Users/tonycao/mycode/nsfc-grant-assistant-skill
-uv run scripts/search_literature.py "brain vessel segmentation topology" --limit 2 --compact
-uv run scripts/generate_roadmap.py --title "技术路线图" --nodes "科学问题,数据构建,模型开发,外部验证,临床转化" --output /tmp/nsfc-roadmap-test.png --dpi 120
+test -f nsfc-grant-assistant/SKILL.md
+test -f nsfc-grant-assistant/agents/openai.yaml
+test -d nsfc-grant-assistant/references
+test -d nsfc-grant-assistant/scripts
+```
+
+也可运行脚本级 smoke test：
+
+```bash
+uv run nsfc-grant-assistant/scripts/search_literature.py "brain vessel segmentation topology" --limit 2 --compact
+uv run nsfc-grant-assistant/scripts/generate_roadmap.py --title "技术路线图" --nodes "科学问题,数据构建,模型开发,外部验证,临床转化" --output /tmp/nsfc-roadmap-test.png --dpi 120
+```
+
+如果要生成 `.skill` 包，请从 `nsfc-grant-assistant/` 子目录打包，并在打包前清理测试生成物：
+
+```bash
+find nsfc-grant-assistant -type d -name __pycache__ -prune -exec rm -rf {} +
+python path/to/package_skill.py nsfc-grant-assistant ./dist
 ```
 
 ## Credit
 
-本 skill 的文献、政策和图示模块化设计参考了 `njzjz/nsfc-agent-skills`：
+本 skill 的文献、政策和图示模块化设计受到 `njzjz/nsfc-agent-skills` 启发，并保留对该项目的明确致谢：
 
 https://github.com/njzjz/nsfc-agent-skills
 
-感谢该项目提供的 NSFC agent skills 组织方式和实用脚本思路。本项目在此基础上保留了原有多角色写作闭环，并将联网和工具能力放在独立 evidence layer 中，以降低申请书写作中的幻觉和政策风险。
+感谢该项目提供的 NSFC agent skills 组织方式和实用脚本思路。本项目在此基础上重新组织为 Codex skill 可安装的子目录结构，并将联网和工具能力放在独立 evidence layer 中，以降低申请书写作中的幻觉和政策风险。
+
+Provenance note: this repository is a separately organized MIT-licensed implementation. It credits `njzjz/nsfc-agent-skills` for architecture inspiration and practical module ideas, but does not vendor that repository as a dependency.
 
 ## License
 

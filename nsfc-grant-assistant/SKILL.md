@@ -1,6 +1,6 @@
 ---
 name: nsfc-grant-assistant
-description: Use when drafting, revising, critiquing, polishing, fact-checking, literature-grounding, policy-checking, or planning figures for NSFC or 国自然 grant applications. Supports multi-agent grant architecture, reviewer critique, de-AI polishing, evidence scouting, policy/template checks, reference generation, and figure planning for sections such as 摘要, 立项依据, 研究内容, 研究方案, 研究基础, 可行性分析, 特色与创新, 年度计划, and reviewer-facing responses.
+description: Use when drafting, revising, critiquing, polishing, fact-checking, literature-grounding, policy-checking, or planning figures for NSFC or 国自然 grant applications.
 ---
 
 <SUBAGENT-STOP>
@@ -16,11 +16,12 @@ Coordinate NSFC grant work as a controlled pipeline, not as free-form writing. S
 Default pipeline:
 
 1. Validate factual foundations and section requirements.
-2. Run evidence scouting or policy checks when facts, citations, or current rules matter.
-3. Launch Agent A for drafting or revision.
-4. Launch Agent B before treating substantive text as ready.
-5. Launch Agent C only after the scientific logic is stable and final polishing is requested.
-6. Use figure planning and scripts only as supporting outputs, not as substitutes for scientific logic.
+2. Set `Evidence Status` before drafting: `verified | user-provided only | not required | blocked`.
+3. Run Agent D evidence scouting or policy checks when facts, citations, current rules, project codes, or source-backed claims matter.
+4. Launch Agent A for drafting or revision only after the evidence gate is resolved.
+5. Launch Agent B before treating substantive text as ready.
+6. Launch Agent C only after the scientific logic is stable and final polishing is requested.
+7. Use figure planning and scripts only as supporting outputs, not as substitutes for scientific logic.
 
 ## Operating Rules
 
@@ -32,6 +33,15 @@ Do not let a writing agent invent:
 
 - materials, samples, datasets, sample size, labels, cohorts, external validation, preliminary results, collaborators, approvals, project codes, policy rules, or citations;
 - claims of novelty such as first, leading, gap-filling, or internationally advanced unless the user provides evidence or the evidence scout verifies support.
+
+Before Agent A, set a hard Evidence Status gate:
+
+- `verified`: Agent D, an official source, or checked bibliographic identifiers support the needed facts.
+- `user-provided only`: the user supplied the facts or current-year materials; preserve this boundary in the answer.
+- `not required`: the task is narrow style, structure, or internal logic work that does not depend on external evidence or current rules.
+- `blocked`: required evidence is missing; do not draft final claims and ask for the missing source or facts.
+
+Run Agent D or a policy check before drafting or finalizing rationale, novelty, significance, references, project codes, current-rule claims, or any claim that depends on current NSFC policy.
 
 When native subagents are available, the coordinator must launch real role-specific subagents instead of simulating `Agent A says...` in its own voice. If a subagent call fails, retry once with a smaller context packet. If it still fails, degrade explicitly to labeled single-agent stages.
 
@@ -68,10 +78,12 @@ Project Type/Year: <青年C | 面上 | 重点 | other; year if known>
 User Brief: <goal, keywords, target program, template, discipline>
 Confirmed Facts: <materials, datasets, preliminary evidence, team basis>
 Evidence Packet: <verified citations, policy facts, search notes, or "none">
+Evidence Status: <verified | user-provided only | not required | blocked>
 Latest Draft: <only current section or trimmed excerpt>
 Round Summary: <max 120 words>
 Critic Issues: <numbered list or "none">
 Constraints: <length cap, tone, medical lens, formatting requirements>
+Template/Page Constraints: <official headings, page/character caps, figure limits, or "unknown">
 ```
 
 ## Evidence Layer
@@ -99,7 +111,8 @@ Evidence rules:
 - Prefer DOI, PMID, arXiv ID, publisher page, official NSFC page, or user-provided PDF when available.
 - Separate verified evidence from plausible but unverified leads.
 - Do not insert references into final text unless identifiers and bibliographic details have been checked.
-- For current NSFC policy, verify from official NSFC documents or user-provided current-year materials whenever possible.
+- For rationale, novelty, significance, references, project codes, and current-rule claims, run Agent D or a policy check first unless Evidence Status is `not required`.
+- For current NSFC policy, verify from official NSFC documents or user-provided current-year materials. If neither exists, mark Evidence Status `blocked` for final rule conclusions.
 
 ## Writing Workflow
 
@@ -117,7 +130,7 @@ Agent A must:
 
 ### Agent B: NSFC Critic
 
-Launch Agent B after every substantive Agent A output. Load `references/agent-b-nsfc-critic.md` and, when useful, `references/evaluation-criteria.md`.
+Launch Agent B after every substantive Agent A output. Load both `references/agent-b-nsfc-critic.md` and `references/evaluation-criteria.md` for every substantive review.
 
 Agent B must score significance, content, feasibility, and method innovation; identify 2 to 4 concrete issues; and end with `Pass`, `Needs Revision`, or `Critical Failure`.
 
@@ -137,9 +150,10 @@ Load `references/policy-check-guide.md` when the task concerns current rules, li
 
 Policy rules:
 
-- Never treat cached policy notes as current law. Check the user's target year and official documents when available.
+- Never treat cached policy notes as current law.
+- Do not give a final rule conclusion on eligibility, limits, representative works, AI declarations, project codes, or template rules without a current-year official source or user-provided current-year material.
 - Preserve official template headings exactly. Do not rename fixed first- or second-level headings.
-- For current-year questions, cite the source used or state that the answer is based on the user-provided template/material.
+- For current-year questions, cite the source used or state that the answer is based on the user-provided template/material. If neither source exists, state that the rule conclusion is blocked.
 
 ## Figure Planning
 
@@ -157,8 +171,14 @@ Present results in this order:
 
 1. Stage status: what was checked or run.
 2. Blocker or verdict, if any.
-3. Draft, critique, evidence packet, policy check, or figure plan.
-4. Short next-step recommendation when another round is needed.
+3. Claim Boundary:
+   - Evidence Status: `verified | user-provided only | not required | blocked`
+   - Verified claims:
+   - User-provided-only claims:
+   - Unsupported or blocked claims:
+   - Current-rule source used, if any:
+4. Draft, critique, evidence packet, policy check, or figure plan.
+5. Short next-step recommendation when another round is needed.
 
 For full-section drafting, ensure the output covers the requested pieces, typically rationale, research content/aims, methods, validation logic, research foundation, risk mitigation, and expected outcomes.
 
