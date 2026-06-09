@@ -26,7 +26,9 @@ Default pipeline:
 
 ## Operating Rules
 
-Use multi-agent mode by default for any task that drafts, rewrites, expands, or reviews more than one paragraph.
+Run the role workflow by default for any task that drafts, rewrites, expands, or reviews more than one paragraph.
+
+Native subagent use depends on host tool policy. Use real role-specific subagents only when the current user request explicitly authorizes subagents, parallel agents, or delegation, or when the host policy otherwise permits it. If real subagents would improve the task but the current user request does not authorize them, ask one concise question before substantive drafting: "要不要我用真实 subagent 跑 Agent D/A/B/C 流程？" If the user does not authorize subagents, execute the same workflow as labeled single-agent stages.
 
 Use single-agent mode only for narrow tasks, such as explaining one reviewer comment, polishing one or two sentences, or answering a small formatting question.
 
@@ -53,7 +55,7 @@ Run Agent D or a policy check before drafting or finalizing policy basis, eligib
 
 If the user asks to "write it definitively", "package it as compliant", "say it can get funding", "write a fixed subsidy ratio", or similar without evidence, refuse the unsupported conclusion and provide a safe alternative: a source-needed policy framework, missing-material list, and hedged wording.
 
-When native subagents are available, the coordinator must launch real role-specific subagents instead of simulating `Agent A says...` in its own voice. If a subagent call fails, retry once with a smaller context packet. If it still fails, degrade explicitly to labeled single-agent stages.
+When native subagents are both available and authorized, the coordinator must launch real role-specific subagents instead of simulating `Agent A says...` in its own voice. If a subagent call fails, retry once with a smaller context packet. If it still fails, degrade explicitly to labeled single-agent stages. When subagents are not authorized, do not claim real subagents ran; label the inline stages as `Evidence Gate`, `Agent A stage`, `Agent B stage`, `Revision stage`, and `Agent C stage` as applicable.
 
 ## Intake Gate
 
@@ -85,7 +87,7 @@ Required factual checks:
 
 ## Context Packet
 
-Use this compact packet for every subagent call. Replace the packet each round instead of appending long history.
+Use this compact packet for every real subagent call or labeled single-agent stage. Replace the packet each round instead of appending long history.
 
 ```text
 Task Type: draft | revise | critique | polish | evidence | policy | figure

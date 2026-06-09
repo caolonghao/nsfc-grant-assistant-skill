@@ -103,6 +103,24 @@ NSFC 版会从以下维度打分：
 
 负责把核心逻辑转化为图示方案。NSFC 版偏概念图、技术路线图、研究内容关系图和年度计划图；发改委版偏项目架构图、实施路线图、资金使用结构图、绩效指标图和风险控制图。
 
+## 触发真实 subagent
+
+这两个 skill 都内置了 Agent D/A/B/C/E 的流程，但 Codex 是否能真正调用 subagent 取决于当前会话的工具权限。为了让 Codex 有权限启动真实 subagent，使用者需要在请求里明确授权，例如：
+
+```text
+请用真实 subagent 跑完整流程，先做证据核查，再起草，再严格评审和回改。
+```
+
+```text
+请并行调用 subagent：Agent D 做政策和证据核查，Agent A 起草，Agent B 严格评审。
+```
+
+```text
+用 subagent 执行这个 skill 的 review-revise pipeline，不要只在单 agent 里模拟 Agent A/B。
+```
+
+如果请求里没有明确提到 `subagent`、`并行代理`、`委派` 等授权词，Codex 可能不能主动启动真实 subagent。此时 skill 会执行同一套流程，但以单 agent 的 labeled stages 形式呈现，例如 `Evidence Gate`、`Agent A stage`、`Agent B stage`、`Revision stage`，或先询问是否启用真实 subagent。
+
 ## 文件结构
 
 ```text

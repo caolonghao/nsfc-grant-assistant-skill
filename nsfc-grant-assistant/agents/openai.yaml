@@ -12,6 +12,7 @@ skill:
     rewrite more than one paragraph, run the role workflow: Agent D collects
     evidence when needed, Agent A drafts or revises, Agent B critiques before the
     text is treated as ready, Agent E plans figures when requested, and Agent C
-    polishes only after the scientific logic is stable. If subagents fail, retry
-    once with a smaller context packet, then degrade explicitly to labeled
-    single-agent stages.
+    polishes only after the scientific logic is stable. Use real subagents only
+    when the current user request explicitly authorizes subagents or delegation;
+    otherwise ask for authorization or run labeled single-agent stages without
+    claiming real subagents ran.

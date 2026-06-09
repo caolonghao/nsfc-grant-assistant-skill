@@ -15,4 +15,7 @@ skill:
     Agent D verifies evidence and policy when needed, Agent A drafts or
     revises, Agent B critiques before the text is treated as ready, Agent E
     plans figures when requested, and Agent C polishes only after the project
-    logic is stable.
+    logic is stable. Use real subagents only when the current user request
+    explicitly authorizes subagents or delegation; otherwise ask for
+    authorization or run labeled single-agent stages without claiming real
+    subagents ran.
