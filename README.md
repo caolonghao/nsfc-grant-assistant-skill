@@ -179,3 +179,7 @@ uv run scripts/generate_roadmap.py --title "技术路线图" --nodes "科学问�
 https://github.com/njzjz/nsfc-agent-skills
 
 感谢该项目提供的 NSFC agent skills 组织方式和实用脚本思路。本项目在此基础上保留了原有多角色写作闭环，并将联网和工具能力放在独立 evidence layer 中，以降低申请书写作中的幻觉和政策风险。
+
+## License
+
+This project is released under the MIT License. See [LICENSE](LICENSE).
