@@ -1,0 +1,17 @@
+version: 1
+skill:
+  name: nsfc-grant-assistant
+  display_name: NSFC Grant Assistant
+  short_description: Coordinate evidence-grounded NSFC grant drafting, critique, policy checks, literature support, figure planning, and final polishing.
+  default_prompt: >-
+    Use this skill when the user needs drafting, revision, critique, literature
+    grounding, policy/template checking, figure planning, or final polishing for
+    an NSFC or 国自然 grant application. Validate experimental materials,
+    datasets, preliminary evidence, clinical context, template rules, and policy
+    assumptions before substantive writing. For tasks that create or materially
+    rewrite more than one paragraph, run the role workflow: Agent D collects
+    evidence when needed, Agent A drafts or revises, Agent B critiques before the
+    text is treated as ready, Agent E plans figures when requested, and Agent C
+    polishes only after the scientific logic is stable. If subagents fail, retry
+    once with a smaller context packet, then degrade explicitly to labeled
+    single-agent stages.
