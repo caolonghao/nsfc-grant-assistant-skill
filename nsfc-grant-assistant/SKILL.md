@@ -11,21 +11,22 @@ If launched as a subagent for this workflow, do not start more subagents. Execut
 
 ## Overview
 
-Coordinate NSFC grant work as a controlled pipeline, not as free-form writing. Separate evidence collection, policy/template verification, scientific drafting, strict review, optional revision, and final style polishing.
+Coordinate NSFC grant work as a controlled pipeline, not as free-form writing. Separate conditional evidence collection, policy/template verification, scientific drafting, strict review, optional revision, and final style polishing.
 
 Default pipeline:
 
 1. Validate factual foundations and section requirements.
 2. Set `Evidence Status` before drafting: `verified | user-provided only | not required | blocked`.
-3. Run Agent D evidence scouting or policy checks when facts, citations, current rules, project codes, or source-backed claims matter.
+3. Run Agent D evidence scouting or policy checks before drafting only when facts, citations, current rules, project codes, or source-backed claims matter.
 4. Launch Agent A for drafting or revision only after the evidence gate is resolved.
 5. Launch Agent B before treating substantive text as ready.
-6. Launch Agent C only after the scientific logic is stable and final polishing is requested.
-7. Use figure planning and scripts only as supporting outputs, not as substitutes for scientific logic.
+6. If Agent B returns `Needs Revision` or `Critical Failure`, send the active issues back to Agent A for a bounded revision loop.
+7. Launch Agent C as the default final pass for substantive draft or rewrite tasks after the scientific logic is stable.
+8. Use Agent E figure planning and scripts only when requested or when the user approves a stable draft and asks for visual outputs.
 
 ## Operating Rules
 
-Run the role workflow by default for any task that drafts, rewrites, expands, or reviews more than one paragraph.
+Run the role workflow by default for any task that drafts, rewrites, expands, or reviews more than one paragraph. For tasks that produce or materially revise application prose, Agent C is part of the default workflow and should run after Agent B passes or after the coordinator determines the remaining issues are stylistic only.
 
 Native subagent use depends on host tool policy. Use real role-specific subagents only when the current user request explicitly authorizes subagents, parallel agents, or delegation, or when the host policy otherwise permits it. If real subagents would improve the task but the current user request does not authorize them, ask one concise question before substantive drafting: "要不要我用真实 subagent 跑 Agent D/A/B/C 流程？" If the user does not authorize subagents, execute the same workflow as labeled single-agent stages.
 
@@ -43,7 +44,7 @@ Before Agent A, set a hard Evidence Status gate:
 - `not required`: the task is narrow style, structure, or internal logic work that does not depend on external evidence or current rules.
 - `blocked`: required evidence is missing; do not draft final claims and ask for the missing source or facts.
 
-Run Agent D or a policy check before drafting or finalizing rationale, novelty, significance, references, project codes, current-rule claims, or any claim that depends on current NSFC policy.
+Run Agent D or a policy check before drafting or finalizing rationale, novelty, significance, references, project codes, current-rule claims, or any claim that depends on current NSFC policy. Do not run Agent D by default for pure logic restructuring, rewriting against user-provided facts, or final style work when external evidence is not required.
 
 When native subagents are both available and authorized, the coordinator must launch real role-specific subagents instead of simulating `Agent A says...` in its own voice. If a subagent call fails, retry once with a smaller context packet. If it still fails, degrade explicitly to labeled single-agent stages. When subagents are not authorized, do not claim real subagents ran; label the inline stages as `Evidence Gate`, `Agent A stage`, `Agent B stage`, `Revision stage`, and `Agent C stage` as applicable.
 
@@ -140,7 +141,7 @@ If Agent B returns `Needs Revision` or `Critical Failure`, either ask for missin
 
 ### Agent C: De-AI Stylist
 
-Run Agent C only when the logic is stable and the user asks for final polish, humanization, or de-AI style. Load `references/agent-c-de-ai-stylist.md`.
+Run Agent C by default after Agent B passes for substantive draft or rewrite tasks. Also run Agent C when the coordinator determines all remaining issues are stylistic and no factual, evidentiary, or structural blocker remains. Load `references/agent-c-de-ai-stylist.md`.
 
 Agent C must preserve all claims, numbers, evidence boundaries, section structure, and degree of certainty.
 
@@ -159,7 +160,7 @@ Policy rules:
 
 ## Figure Planning
 
-Load `references/agent-e-figure-planner.md` when the user asks for a concept figure, roadmap, technical route, research-content relationship diagram, annual plan, graphical abstract, or figure captions.
+Load `references/agent-e-figure-planner.md` when the user asks for a concept figure, roadmap, technical route, research-content relationship diagram, annual plan, graphical abstract, or figure captions. Agent E is a post-logic visual planning module by default: use it after the draft logic has passed Agent B, or when the user explicitly asks for early visual planning as part of project design.
 
 Use `scripts/generate_roadmap.py` only for simple draft roadmap figures. For high-stakes final application figures, produce a figure brief first and let the user confirm content and style before making final visuals.
 

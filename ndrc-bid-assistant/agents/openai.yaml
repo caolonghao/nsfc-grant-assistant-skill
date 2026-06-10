@@ -12,10 +12,12 @@ skill:
     implementation scope, performance targets, approvals, attachments, and
     current-rule assumptions before substantive writing. For tasks that create
     or materially rewrite more than one paragraph, run the role workflow:
-    Agent D verifies evidence and policy when needed, Agent A drafts or
-    revises, Agent B critiques before the text is treated as ready, Agent E
-    plans figures when requested, and Agent C polishes only after the project
-    logic is stable. Use real subagents only when the current user request
+    Agent D verifies evidence and policy before drafting when external sources,
+    current rules, statistics, or source-backed claims matter; Agent A drafts or
+    revises; Agent B critiques before the text is treated as ready; Agent C
+    performs the default final style pass after the project logic is stable; and
+    Agent E plans figures only when requested or after the user approves
+    visual-output work. Use real subagents only when the current user request
     explicitly authorizes subagents or delegation; otherwise ask for
     authorization or run labeled single-agent stages without claiming real
     subagents ran.

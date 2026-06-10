@@ -5,7 +5,7 @@
 - `nsfc-grant-assistant`：面向国家自然科学基金（NSFC / 国自然）申请书写作。
 - `ndrc-bid-assistant`：面向发改委 / NDRC 项目申报书、项目标书、可研式材料、实施方案和资金申请材料写作。
 
-两者都不是单纯的写作模板，而是带有证据收集、政策检查、写作、评审、回改、图示规划和最终润色的工作流。核心目标是让 AI 在辅助申报材料时保持边界清晰：先确认材料、数据、政策和证据，再写作；写完必须经过严格评审；最后只在逻辑稳定后做语言润色。
+两者都不是单纯的写作模板，而是带有事实门禁、条件证据检查、写作、评审、回改、默认最终润色和可选图示规划的工作流。核心目标是让 AI 在辅助申报材料时保持边界清晰：先确认材料、数据、政策和证据边界，再写作；写完必须经过严格评审；最后在逻辑稳定后自动做语言润色。
 
 ## 架构思路
 
@@ -14,7 +14,7 @@
 ```text
 Proposal Assistant
 ├── Intake / validation gate
-├── Evidence Layer
+├── Conditional Evidence Layer
 │   ├── literature search
 │   ├── citation verification
 │   ├── policy check
@@ -22,14 +22,20 @@ Proposal Assistant
 ├── Agent A: Architect
 ├── Agent B: Strict Critic
 ├── Optional Revision Loop
-├── Agent C: De-AI Stylist
+├── Agent C: Default Final Stylist
 └── Optional Outputs
     ├── figure plan
     ├── roadmap image
     └── reference list
 ```
 
-与普通“帮我写一段申请书/标书”的方式不同，这两个 skill 默认不让写作代理自由发挥。文献、政策、材料、数据、投资、绩效、合规和实施路径都需要先进入 evidence packet 或 confirmed facts，再交给写作和评审角色使用。
+与普通“帮我写一段申请书/标书”的方式不同，这两个 skill 默认不让写作代理自由发挥。材料、数据、投资、绩效、合规和实施路径都需要进入 confirmed facts；文献、政策、模板、统计和引用等外部依据只有在任务需要时才进入 evidence packet，再交给写作和评审角色使用。
+
+## 平台边界
+
+这个仓库按 **Codex Skill** 的目录和运行约定维护，目标安装位置是 Codex workspace 的 `.codex/skills/` 或兼容的 Codex skill 目录。`agents/openai.yaml` 也是面向 Codex/OpenAI 界面的元数据，用来描述 skill 卡片和默认提示。
+
+如果需要在 Claude Code 中使用，本仓库可能需要额外适配。Claude Code 可以参考 `SKILL.md` 中的工作流，但 skill 发现、上下文加载、subagent 授权、工具名称、并行代理能力、以及 `agents/openai.yaml` 的使用方式可能与 Codex 不同。因此，迁移到 Claude Code 时建议按 Claude Code 的 skill 规范重新检查目录结构、元数据和 `Agent D/A/B/C/E` 的真实 subagent 编排方式。
 
 ## Skill 选择
 
@@ -93,26 +99,26 @@ NSFC 版会从以下维度打分：
 
 ### Agent C: De-AI Stylist
 
-只在核心逻辑稳定后运行。它负责降低 AI 味、减少空泛连接词和模板化表达，但不能新增证据、增强结论、改变事实边界或改变政策/合规口径。
+正文类任务的默认最后一步。它只在核心逻辑稳定后运行，负责降低 AI 味、减少空泛连接词和模板化表达，但不能新增证据、增强结论、改变事实边界或改变政策/合规口径。
 
 ### Agent D: Evidence Scout
 
-负责联网或脚本辅助的证据层工作，包括文献、政策、模板、统计数据、标准、官方通知和引用核验。它不直接写正文。
+写作前的条件门禁。只有在任务涉及文献、引用、当前政策、模板规则、项目代码、统计数据、标准、官方通知或 source-backed claims 时才运行。它负责联网或脚本辅助的证据层工作，不直接写正文。
 
 ### Agent E: Figure Planner
 
-负责把核心逻辑转化为图示方案。NSFC 版偏概念图、技术路线图、研究内容关系图和年度计划图；发改委版偏项目架构图、实施路线图、资金使用结构图、绩效指标图和风险控制图。
+逻辑稳定后的可选输出模块。它负责把已经通过评审或被用户确认的核心逻辑转化为图示方案。NSFC 版偏概念图、技术路线图、研究内容关系图和年度计划图；发改委版偏项目架构图、实施路线图、资金使用结构图、绩效指标图和风险控制图。
 
 ## 触发真实 subagent
 
 这两个 skill 都内置了 Agent D/A/B/C/E 的流程，但 Codex 是否能真正调用 subagent 取决于当前会话的工具权限。为了让 Codex 有权限启动真实 subagent，使用者需要在请求里明确授权，例如：
 
 ```text
-请用真实 subagent 跑完整流程，先做证据核查，再起草，再严格评审和回改。
+请用真实 subagent 跑完整流程，先做必要的证据核查，再起草，再严格评审和回改，最后做终稿润色。
 ```
 
 ```text
-请并行调用 subagent：Agent D 做政策和证据核查，Agent A 起草，Agent B 严格评审。
+请并行调用 subagent：Agent D 做政策和证据核查，Agent A 起草，Agent B 严格评审，Agent C 做最终润色。
 ```
 
 ```text

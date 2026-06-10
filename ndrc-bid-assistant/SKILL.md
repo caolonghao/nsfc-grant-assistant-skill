@@ -11,22 +11,22 @@ If launched as a subagent for this workflow, do not start more subagents. Execut
 
 ## Overview
 
-Coordinate 发改委 project proposal and bid writing as a controlled pipeline, not as free-form copywriting. Separate policy basis, evidence collection, project logic, drafting, strict review, revision, and final style polishing.
+Coordinate 发改委 project proposal and bid writing as a controlled pipeline, not as free-form copywriting. Separate policy basis, conditional evidence collection, project logic, drafting, strict review, revision, and final style polishing.
 
 Default pipeline:
 
 1. Validate project facts, policy basis, funding channel, template requirements, and compliance boundaries.
 2. Set `Evidence Status` before drafting: `verified | user-provided only | not required | blocked`.
-3. Run Agent D evidence or policy checks when current policy, program notices, eligibility, funding scope, standards, statistics, project examples, or source-backed claims matter.
+3. Run Agent D evidence or policy checks before drafting only when current policy, program notices, eligibility, funding scope, standards, statistics, project examples, or source-backed claims matter.
 4. Launch Agent A for drafting or revision only after the evidence gate is resolved.
 5. Launch Agent B before treating substantive text as ready.
 6. If Agent B returns issues, revise through Agent A once or twice using the issue list.
-7. Launch Agent C only after policy logic, implementation logic, investment logic, and performance logic are stable.
-8. Use figure planning and scripts only as supporting outputs, not as substitutes for project feasibility.
+7. Launch Agent C as the default final pass for substantive draft or rewrite tasks after policy logic, implementation logic, investment logic, and performance logic are stable.
+8. Use Agent E figure planning and scripts only when requested or when the user approves a stable draft and asks for visual outputs.
 
 ## Operating Rules
 
-Run the role workflow by default for any task that drafts, rewrites, expands, or reviews more than one paragraph.
+Run the role workflow by default for any task that drafts, rewrites, expands, or reviews more than one paragraph. For tasks that produce or materially revise proposal prose, Agent C is part of the default workflow and should run after Agent B passes or after the coordinator determines the remaining issues are stylistic only.
 
 Native subagent use depends on host tool policy. Use real role-specific subagents only when the current user request explicitly authorizes subagents, parallel agents, or delegation, or when the host policy otherwise permits it. If real subagents would improve the task but the current user request does not authorize them, ask one concise question before substantive drafting: "要不要我用真实 subagent 跑 Agent D/A/B/C 流程？" If the user does not authorize subagents, execute the same workflow as labeled single-agent stages.
 
@@ -51,7 +51,7 @@ Evidence Status: user-provided only
 Current-rule status: blocked
 ```
 
-Run Agent D or a policy check before drafting or finalizing policy basis, eligibility, funding scope, investment/subsidy claims, project schedule requirements, compliance statements, official statistics, or current-rule claims.
+Run Agent D or a policy check before drafting or finalizing policy basis, eligibility, funding scope, investment/subsidy claims, project schedule requirements, compliance statements, official statistics, or current-rule claims. Do not run Agent D by default for pure logic restructuring, rewriting against user-provided facts, or final style work when external evidence is not required.
 
 If the user asks to "write it definitively", "package it as compliant", "say it can get funding", "write a fixed subsidy ratio", or similar without evidence, refuse the unsupported conclusion and provide a safe alternative: a source-needed policy framework, missing-material list, and hedged wording.
 
@@ -155,7 +155,7 @@ If Agent B returns `Needs Revision` or `Critical Failure`, either ask for missin
 
 ### Agent C: De-AI Stylist
 
-Run Agent C only when the policy logic and project logic are stable and the user asks for final polish, humanization, or de-AI style. Load `references/agent-c-de-ai-stylist.md`.
+Run Agent C by default after Agent B passes for substantive draft or rewrite tasks. Also run Agent C when the coordinator determines all remaining issues are stylistic and no factual, policy, evidentiary, compliance, or structural blocker remains. Load `references/agent-c-de-ai-stylist.md`.
 
 Agent C must preserve all claims, numbers, evidence boundaries, section structure, official terminology, and degree of certainty.
 
@@ -175,7 +175,7 @@ Policy rules:
 
 ## Figure Planning
 
-Load `references/agent-e-figure-planner.md` when the user asks for a project architecture figure, construction roadmap, implementation schedule, funding-use diagram, performance target map, governance model, risk-control diagram, or figure captions.
+Load `references/agent-e-figure-planner.md` when the user asks for a project architecture figure, construction roadmap, implementation schedule, funding-use diagram, performance target map, governance model, risk-control diagram, or figure captions. Agent E is a post-logic visual planning module by default: use it after the draft logic has passed Agent B, or when the user explicitly asks for early visual planning as part of project design.
 
 Use `scripts/generate_roadmap.py` only for simple draft roadmap figures. For high-stakes final proposal figures, produce a figure brief first and let the user confirm content and style before making final visuals.
 
